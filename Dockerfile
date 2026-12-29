@@ -71,9 +71,7 @@ COPY --from=cc --chown=root:root --chmod=755 \
 COPY --from=sym --chown=root:root --chmod=755 /tmp/lib /lib
 COPY --from=sym --chown=root:root --chmod=755 /tmp/lib /lib64
 
-# The base image is as old as the release archive of Alpine, so bring in the fixes since.
 RUN set -eux; \
-  apk upgrade --no-cache; \
   case "${TARGETPLATFORM}" in \
   "linux/amd64"|"linux/x86_64") export NODE_ARCH="x64" ;; \
   "linux/arm64"|"linux/arm/v8") export NODE_ARCH="arm64" ;; \
