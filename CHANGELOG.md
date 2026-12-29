@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [2026-12-29]
+
+### Fixed
+- fix: Node 26 runs, and each LTS line is built (#4) ([#0](https://github.com/TundraSoft/node/pull/0)) by @abhai2k
+
+---
+
 ## [2026-08-22]
 
 ### Added

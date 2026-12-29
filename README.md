@@ -81,6 +81,8 @@ With no `FILE` or `SCRIPT` set, the container runs a small built-in demo server 
 |---------|------|
 | [latest](https://hub.docker.com/r/tundrasoft/node/tags?name=latest) | Latest stable release |
 | [edge](https://hub.docker.com/r/tundrasoft/node/tags?name=edge) | Edge/development version |
+| [26.15](https://hub.docker.com/r/tundrasoft/node/tags?name=26.15) | [26.15.1](https://hub.docker.com/r/tundrasoft/node/tags?name=26.15.1) |
+| [24.24](https://hub.docker.com/r/tundrasoft/node/tags?name=24.24) | [24.24.0](https://hub.docker.com/r/tundrasoft/node/tags?name=24.24.0) |
 | [24.22](https://hub.docker.com/r/tundrasoft/node/tags?name=24.22) | [24.22.0](https://hub.docker.com/r/tundrasoft/node/tags?name=24.22.0) |
 | [24.21](https://hub.docker.com/r/tundrasoft/node/tags?name=24.21) | [24.21.0](https://hub.docker.com/r/tundrasoft/node/tags?name=24.21.0) |
 | [24.20](https://hub.docker.com/r/tundrasoft/node/tags?name=24.20) | [24.20.0](https://hub.docker.com/r/tundrasoft/node/tags?name=24.20.0) |
@@ -88,6 +90,7 @@ With no `FILE` or `SCRIPT` set, the container runs a small built-in demo server 
 | [24.18](https://hub.docker.com/r/tundrasoft/node/tags?name=24.18) | [24.18.1](https://hub.docker.com/r/tundrasoft/node/tags?name=24.18.1), [24.18.0](https://hub.docker.com/r/tundrasoft/node/tags?name=24.18.0) |
 | [24.17](https://hub.docker.com/r/tundrasoft/node/tags?name=24.17) | [24.17.0](https://hub.docker.com/r/tundrasoft/node/tags?name=24.17.0) |
 | [24.16](https://hub.docker.com/r/tundrasoft/node/tags?name=24.16) | [24.16.0](https://hub.docker.com/r/tundrasoft/node/tags?name=24.16.0) |
+| [22.24](https://hub.docker.com/r/tundrasoft/node/tags?name=22.24) | [22.24.0](https://hub.docker.com/r/tundrasoft/node/tags?name=22.24.0) |
 
 <!-- TAGS-END -->
 
