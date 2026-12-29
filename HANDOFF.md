@@ -15,21 +15,16 @@ one-for-one; only runtime-specific parts differ (listed below).
 Node's official Linux tarballs are glibc-linked, exactly like Deno's. Alpine ships musl. The
 Dockerfile therefore follows the **deno** pattern, not bun's (bun ships native musl builds):
 
-1. `FROM gcr.io/distroless/cc-debian12 AS cc` — source of glibc.
+1. `FROM debian:13-slim AS cc`, with `libatomic1` and `libstdc++6` — source of glibc.
 2. Stage `sym`: copy `ld-linux-*` into `/usr/local/lib` and create loader symlinks in `/tmp/lib`.
-3. Final stage: `COPY /lib/*-linux-gnu/* -> /usr/local/lib/` (glibc + libgcc_s), then
+3. Final stage: the named libraries of `/usr/lib/*-linux-gnu/ -> /usr/local/lib/`, then
    `/tmp/lib -> /lib` and `/lib64` (so the ELF interpreter path resolves), with
    `LD_LIBRARY_PATH=/usr/local/lib:/lib:/lib64`.
 
-**Node-specific addition (not in deno):** Node is C++ and needs `libstdc++.so.6`, which
-distroless keeps under `/usr/lib/*-linux-gnu/` (deno, being Rust, only needed `libgcc_s` from
-`/lib`). The Dockerfile adds one targeted line:
+**Node-specific addition (not in deno):** Node is C++ and needs `libstdc++.so.6`, and since version 26
+`libatomic.so.1`, which distroless does not have.
 
-```dockerfile
-COPY --from=cc --chown=root:root --chmod=755 /usr/lib/*-linux-gnu/libstdc++.so.6* /usr/local/lib/
-```
-
-Do **not** widen that to `/usr/lib/*-linux-gnu/*`: that directory also holds distroless's
+Do **not** widen the copy to `/usr/lib/*-linux-gnu/*`: that directory can also hold
 glibc-linked `libssl.so.3`/`libcrypto.so.3`, which would shadow Alpine's musl OpenSSL through
 `LD_LIBRARY_PATH` and break `apk` and `wget https://` inside the image. Verified: with the
 targeted copy, `apk --version` and `wget -qO- https://nodejs.org/...` both work.
@@ -79,8 +74,8 @@ was also executed against `tundrasoft/node:test` and served the expected respons
 `build-docker.yml`, `preview.yml`, `security-scan.yml`, `dependabot.yml`, issue/PR templates and
 `.github/scripts/*` are copies of deno's; a `diff` against `TundraSoft/deno` shows only:
 
-- version discovery: `curl -s https://nodejs.org/dist/index.json | jq '[.[] | select(.lts != false) | .version] | .[0:5]'`
-  (5 newest **LTS**, newest first, leading `v` stripped) instead of the denoland releases API;
+- version discovery: `curl -s https://nodejs.org/dist/index.json | jq …`
+  (the newest release of each of the 3 newest **LTS** lines, leading `v` stripped) instead of the denoland releases API;
 - renames `deno-versions`/`latest-deno-version`/`deno-version`/`DENO_VERSION`/`TEST_TAG: deno`
   → `node-…`/`NODE_VERSION`/`TEST_TAG: node`, and "Deno on Alpine Linux" labels → "Node.js …".
 
@@ -113,25 +108,19 @@ Actions default workflow permissions = read/write (deno has `write`).
 | Run script mirrors **bun**'s (SCRIPT/FILE/fallback, no ALLOW_* flags) | Node has no permission flags; per task brief. |
 | Fallback demo is an HTTP server (bun style) rather than deno's sleep loop | Per task brief; lets the smoke test prove port 8080. |
 | README has no "Permission Flags" section; env table is Node's | Nothing to document. |
-| README pins examples to `tundrasoft/node:24`, not `:22` | With "5 newest LTS" discovery every built version is currently 24.x and only the newest LTS gets the `<major>` tag, so a `22` tag would never be published. Docs must be true. |
 | `LICENSE` year 2026 (deno: 2023) | New repo, same choice bun made. |
 | `.github/scripts/update_readme_tags.py` usage example string says `tundrasoft/node` | Cosmetic; logic unchanged. |
 | `.trivyignore`, `SECURITY.md` (only the version-policy paragraph reworded for LTS), `.gitignore`, `.dockerignore`, `dependabot.yml`, issue/PR templates | Copied; config.yml URL repointed to TundraSoft/node. |
 
 ## Open items
 
-1. **LTS window vs. tag coverage.** "5 newest LTS releases" are all on the current LTS line, so
-   the previous LTS line (22.x) is never built and never gets `22`/`22.x` tags. If multi-line
-   coverage is wanted, change the discovery to "newest release of each of the last N LTS
-   lines" (group by major in jq) and revisit the `<major>`/`<major>.<minor>` tag-enable rules,
-   which currently only fire for `latest-node-version`.
-2. `corepack`, Node headers, and man pages are intentionally dropped. Add `corepack` if
+1. `corepack`, Node headers, and man pages are intentionally dropped. Add `corepack` if
    pnpm/yarn-via-corepack is wanted (`lib/node_modules/corepack` + `bin/corepack` symlink).
-3. The `tundra` service process inherits `HOME=/root` from the container env (same as deno/bun).
+2. The `tundra` service process inherits `HOME=/root` from the container env (same as deno/bun).
    `npm run` works (verified as uid 1000), but `~/.npmrc` lookups hit `/root/.npmrc` and are
    ignored; set `HOME` or `NPM_CONFIG_USERCONFIG` if per-user npm config is ever needed.
-4. Inherited from the base image: s6 prints `defining user bundles in /etc/s6-overlay/s6-rc.d
+3. Inherited from the base image: s6 prints `defining user bundles in /etc/s6-overlay/s6-rc.d
    is deprecated` at boot. Fix belongs in `tundrasoft/alpine` (move the `user` bundle to
    `/etc/s6-overlay/user-bundles.d`).
-5. Create the Docker Hub repo, verify org-secret visibility, and add the `protect-main` ruleset
+4. Create the Docker Hub repo, verify org-secret visibility, and add the `protect-main` ruleset
    (see above) before/after the first push; then trigger the weekly build or push to `main`.
