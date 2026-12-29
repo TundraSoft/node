@@ -54,6 +54,11 @@ docker run --rm --entrypoint="" "$IMG" npm --version | grep -qE '^[0-9]+\.' \
   || fail "npm --version produced no output"
 pass "npm runs"
 
+# The glibc and OpenSSL of Debian must not reach the tools of Alpine.
+docker run --rm --entrypoint="" "$IMG" apk --version | grep -q '^apk-tools' \
+  || fail "apk does not run"
+pass "apk runs"
+
 # 2. Default service boots the welcome app, stays up, and serves HTTP on 8080
 cid="$(docker run -d -e S6_VERBOSITY=1 "$IMG")"
 if ! wait_log "$cid" 'Welcome to Node' 20; then

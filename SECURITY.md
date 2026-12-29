@@ -4,7 +4,7 @@
 
 We take security seriously. This repository implements comprehensive, automated security scanning to protect against vulnerabilities, secrets exposure, and security threats. Our multi-layered security approach includes container scanning, code analysis, dependency checking, and continuous monitoring.
 
-Images are rebuilt weekly for the five newest Node.js **LTS** releases on each supported Alpine branch, so those tags pick up Alpine and Node security patches automatically. Our primary focus is always the newest LTS release (the `latest` and `<major>` tags), as upstream patches are typically available there first; older tags stop being rebuilt once they fall out of the five-newest window.
+Images are rebuilt weekly for the newest release of each of the three newest Node.js **LTS** lines on each supported Alpine branch, so those tags pick up Alpine and Node security patches automatically. Our primary focus is always the newest LTS release (the `latest` tag), as upstream patches are typically available there first; the tag of an exact version stops being rebuilt once its line has a newer release.
 
 **Security is everyone's responsibility.** We encourage all contributors to:
 - Report security issues responsibly using GitHub's private vulnerability reporting

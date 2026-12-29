@@ -91,13 +91,13 @@ With no `FILE` or `SCRIPT` set, the container runs a small built-in demo server 
 
 <!-- TAGS-END -->
 
-Images are built weekly for the five newest Node.js **LTS** releases (from `nodejs.org/dist/index.json`) on each supported Alpine branch (the three newest stable branches plus `edge`):
+Images are built weekly for the newest release of each of the three newest Node.js **LTS** lines (from `nodejs.org/dist/index.json`) on each supported Alpine branch (the three newest stable branches plus `edge`):
 
 | Tag | Meaning |
 |-----|---------|
 | `latest` | Newest LTS release on the latest stable Alpine branch |
 | `<major>.<minor>.<patch>` (e.g. `24.19.0`) | Each built LTS release, on the latest stable Alpine branch |
-| `<major>.<minor>`, `<major>` (e.g. `24.19`, `24`) | Newest LTS release only, on the latest stable Alpine branch |
+| `<major>.<minor>`, `<major>` (e.g. `24.19`, `24`) | Newest release of that LTS line, on the latest stable Alpine branch |
 | `alpine-<branch>-<major>.<minor>.<patch>` (e.g. `alpine-3.22-24.19.0`) | Each built LTS release on a specific Alpine branch (including `edge`) |
 
 ---
@@ -108,7 +108,7 @@ Images are built weekly for the five newest Node.js **LTS** releases (from `node
 - 🐧 **Alpine Linux Base** - Minimal, secure base OS
 - 🔧 **S6 Overlay** - Advanced process supervision and service management
 - 👤 **Pre-configured User** - Non-root `tundra` user (UID/GID: 1000)
-- 📦 **glibc compatibility shim** - Node's official glibc binaries run on Alpine via a distroless glibc layer
+- 📦 **glibc compatibility shim** - Node's official glibc binaries run on Alpine via a glibc layer from Debian
 - 🌍 **Timezone Support** - Easy timezone configuration
 - ⏰ **Cron Support** - Dynamic cron job loading with environment variables
 - 📊 **Health Monitoring** - Built-in health checks for application monitoring
@@ -480,7 +480,7 @@ docker build \
 | `NODE_VERSION` | Node.js runtime version (official linux tarball) | `24.19.0`, `22.18.0` |
 <!-- BUILD-ARGS-END -->
 
-Node's official Linux binaries are linked against glibc, so the image layers in the dynamic linker and runtime libraries from `gcr.io/distroless/cc-debian12` (`/usr/local/lib`, with `/lib` and `/lib64` loader symlinks and `LD_LIBRARY_PATH` set). 32-bit ARM (armv7) is not supported.
+Node's official Linux binaries are linked against glibc, so the image layers in the dynamic linker and runtime libraries from `debian:13-slim` (`/usr/local/lib`, with `/lib` and `/lib64` loader symlinks and `LD_LIBRARY_PATH` set). 32-bit ARM (armv7) is not supported.
 
 ### 🧪 Testing
 
@@ -556,7 +556,7 @@ For security issues, please use [GitHub's private vulnerability reporting](https
 ### Runtime
 - **Node.js LTS** - Official `nodejs.org` Linux binaries
 - **npm / npx** - Bundled package manager (`/usr/local/lib/node_modules/npm`)
-- **glibc shim** - Loader and runtime libraries from `gcr.io/distroless/cc-debian12`
+- **glibc shim** - Loader and runtime libraries from `debian:13-slim`
 
 ### Utilities
 - **wget** - HTTP client (from the base image)

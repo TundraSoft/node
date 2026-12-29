@@ -1,15 +1,18 @@
 ARG ALPINE_VERSION=latest\
     NODE_VERSION
 
-FROM gcr.io/distroless/cc-debian12:latest AS cc
+FROM debian:13-slim AS cc
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libatomic1 libstdc++6
 
 FROM tundrasoft/alpine:${ALPINE_VERSION} AS sym
 
-# Triple COPY pattern for distroless glibc compatibility:
-# This pattern extracts glibc and loader libraries from distroless to ensure
+# Triple COPY pattern for glibc compatibility:
+# This pattern extracts glibc and loader libraries from Debian to ensure
 # proper compatibility with Node's pre-built binaries which depend on glibc.
-# Step 1: Extract ld-linux from distroless (dynamic linker)
-COPY --from=cc --chown=root:root --chmod=755 /lib/*-linux-gnu/ld-linux-* /usr/local/lib/
+# Step 1: Extract ld-linux from Debian (dynamic linker)
+COPY --from=cc --chown=root:root --chmod=755 /usr/lib/*-linux-gnu/ld-linux-* /usr/local/lib/
 
 RUN mkdir -p /tmp/lib \
     && ln -s /usr/local/lib/ld-linux-* /tmp/lib/
@@ -45,11 +48,26 @@ ENV NODE_VERSION=${NODE_VERSION}\
 # S6_CMD_WAIT_FOR_SERVICES_MAXTIME=0: Infinite startup wait time - prevents premature service timeout.
 # S6_KILL_FINISH_MAXTIME=5000: Grace period (milliseconds) for graceful shutdown before hard kill.
 
-COPY --from=cc --chown=root:root --chmod=755 /lib/*-linux-gnu/* /usr/local/lib/
-# Node is C++ and also needs libstdc++, which distroless keeps under /usr/lib
-# (next to its glibc-linked libssl/libcrypto). Copy only libstdc++ so the musl
-# OpenSSL used by apk/wget is not shadowed via LD_LIBRARY_PATH.
-COPY --from=cc --chown=root:root --chmod=755 /usr/lib/*-linux-gnu/libstdc++.so.6* /usr/local/lib/
+# Only these: the folder can also have OpenSSL and zlib for glibc, which would
+# hide the musl ones that apk and wget use, through LD_LIBRARY_PATH. Node is C++
+# and needs libstdc++, and since version 26 libatomic.
+COPY --from=cc --chown=root:root --chmod=755 \
+  /usr/lib/*-linux-gnu/ld-linux-* \
+  /usr/lib/*-linux-gnu/libanl.so.1 \
+  /usr/lib/*-linux-gnu/libc.so.6 \
+  /usr/lib/*-linux-gnu/libdl.so.2 \
+  /usr/lib/*-linux-gnu/libgcc_s.so.1 \
+  /usr/lib/*-linux-gnu/libm.so.6 \
+  /usr/lib/*-linux-gnu/libmvec.so.1 \
+  /usr/lib/*-linux-gnu/libnsl.so.1 \
+  /usr/lib/*-linux-gnu/libnss_*.so.2 \
+  /usr/lib/*-linux-gnu/libpthread.so.0 \
+  /usr/lib/*-linux-gnu/libresolv.so.2 \
+  /usr/lib/*-linux-gnu/librt.so.1 \
+  /usr/lib/*-linux-gnu/libutil.so.1 \
+  /usr/lib/*-linux-gnu/libatomic.so.1* \
+  /usr/lib/*-linux-gnu/libstdc++.so.6* \
+  /usr/local/lib/
 COPY --from=sym --chown=root:root --chmod=755 /tmp/lib /lib
 COPY --from=sym --chown=root:root --chmod=755 /tmp/lib /lib64
 

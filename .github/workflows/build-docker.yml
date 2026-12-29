@@ -66,8 +66,8 @@ jobs:
         name: Get Node Versions
         id: node-versions
         run: |
-          # nodejs.org/dist/index.json is newest-first; keep the 5 newest LTS releases.
-          NODE_VERSIONS=$(curl -s https://nodejs.org/dist/index.json | jq -r '[.[] | select(.lts != false) | .version] | .[0:5] | .[] | ltrimstr("v")' | jq -Rcn '[inputs]')
+          # nodejs.org/dist/index.json is newest-first; keep the newest release of each of the 3 newest LTS lines.
+          NODE_VERSIONS=$(curl -s https://nodejs.org/dist/index.json | jq -c '[.[] | select(.lts != false) | .version | ltrimstr("v")] | [group_by(split(".")[0] | tonumber)[] | .[0]] | reverse | .[0:3]')
           LATEST_VERSION=$(echo $NODE_VERSIONS | tr ' ' '\n' | jq -r '.[0]')
           echo "node-versions=${NODE_VERSIONS}" >> "$GITHUB_OUTPUT"
           echo "latest-node-version=${LATEST_VERSION}" >> "$GITHUB_OUTPUT"
@@ -124,8 +124,8 @@ jobs:
           type=raw,prefix=,value=latest,enable=${{ ( matrix.alpine-branch == needs.setup.outputs.latest-alpine-branch && matrix.node-version == needs.setup.outputs.latest-node-version && github.ref_name == github.event.repository.default_branch) }}
           # Version
           type=semver,pattern={{major}}.{{minor}}.{{patch}},value=${{ matrix.node-version }},enable=${{ matrix.alpine-branch == needs.setup.outputs.latest-alpine-branch && github.ref_name == github.event.repository.default_branch }}
-          type=semver,pattern={{major}}.{{minor}},value=${{ matrix.node-version }},enable=${{ matrix.alpine-branch == needs.setup.outputs.latest-alpine-branch && matrix.node-version == needs.setup.outputs.latest-node-version && github.ref_name == github.event.repository.default_branch }}
-          type=semver,pattern={{major}},value=${{ matrix.node-version }},enable=${{ matrix.alpine-branch == needs.setup.outputs.latest-alpine-branch && matrix.node-version == needs.setup.outputs.latest-node-version && github.ref_name == github.event.repository.default_branch }}
+          type=semver,pattern={{major}}.{{minor}},value=${{ matrix.node-version }},enable=${{ matrix.alpine-branch == needs.setup.outputs.latest-alpine-branch && github.ref_name == github.event.repository.default_branch }}
+          type=semver,pattern={{major}},value=${{ matrix.node-version }},enable=${{ matrix.alpine-branch == needs.setup.outputs.latest-alpine-branch && github.ref_name == github.event.repository.default_branch }}
           # Version with alpine prefix
           type=semver,prefix=${{ format('alpine-{0}-', matrix.alpine-branch) }},pattern={{major}}.{{minor}}.{{patch}},value=${{ matrix.node-version }},enable=${{ github.ref_name == github.event.repository.default_branch }}
           
@@ -221,7 +221,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: '3.9'
+          python-version: '3.13'
       
       - name: Install dependencies
         run: |
